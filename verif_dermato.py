@@ -85,6 +85,15 @@ def envoyer_mail(nouveaux):
 
 def main():
     creneaux = lire_creneaux()
+
+    # Mail de test : envoyé seulement à l'expéditeur (Aaron), pas à la destinataire
+    if os.environ.get("TEST_MAIL") == "true":
+        global DESTINATAIRE
+        DESTINATAIRE = GMAIL
+        envoyer_mail(creneaux[:2])
+        print(f"Mail de TEST envoyé à l'expéditeur (premier créneau : {joli(creneaux[0])})")
+        return
+
     print(f"{len(creneaux)} créneaux libres, le premier : {joli(creneaux[0]) if creneaux else 'aucun'}")
 
     bons = [dt for dt in creneaux if dt.date() < DATE_LIMITE]

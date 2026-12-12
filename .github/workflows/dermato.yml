@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"   # toutes les 10 minutes (GitHub peut retarder un peu)
   workflow_dispatch:          # bouton "Run workflow" pour lancer à la main
+    inputs:
+      test_mail:
+        description: "Envoyer un mail de test à Aaron seulement"
+        type: boolean
+        default: false
 
 concurrency:
   group: dermato
@@ -33,6 +38,7 @@ jobs:
           GMAIL_MDP_APP: ${{ secrets.GMAIL_MDP_APP }}
           DESTINATAIRE: ${{ secrets.DESTINATAIRE }}
           DATE_LIMITE: ${{ vars.DATE_LIMITE }}
+          TEST_MAIL: ${{ inputs.test_mail }}
         run: python verif_dermato.py
 
       - uses: actions/cache/save@v4
