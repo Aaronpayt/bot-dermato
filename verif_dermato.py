@@ -75,7 +75,6 @@ def envoyer_mail(nouveaux):
     msg["Subject"] = f"URGENT - Place dermato dispo le {nouveaux[0]:%d/%m/%Y à %Hh%M}"
     msg["From"] = GMAIL
     msg["To"] = DESTINATAIRE
-    msg["Bcc"] = GMAIL  # copie pour Aaron
     msg["X-Priority"] = "1"
     msg["Importance"] = "High"
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
