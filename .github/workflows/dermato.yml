@@ -1,0 +1,42 @@
+name: Désistement dermato (Dr Delplace, Ath)
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # toutes les 10 minutes (GitHub peut retarder un peu)
+  workflow_dispatch:          # bouton "Run workflow" pour lancer à la main
+
+concurrency:
+  group: dermato
+  cancel-in-progress: false
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Mémoire des créneaux déjà signalés (évite de renvoyer le même mail)
+      - uses: actions/cache/restore@v4
+        with:
+          path: deja_vus.json
+          key: dermato-vus-${{ github.run_id }}
+          restore-keys: dermato-vus-
+
+      - name: Vérifier les places
+        env:
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MDP_APP: ${{ secrets.GMAIL_MDP_APP }}
+          DESTINATAIRE: ${{ secrets.DESTINATAIRE }}
+          DATE_LIMITE: ${{ vars.DATE_LIMITE }}
+        run: python verif_dermato.py
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: deja_vus.json
+          key: dermato-vus-${{ github.run_id }}
