@@ -85,12 +85,26 @@ def envoyer_mail(nouveaux):
 def main():
     creneaux = lire_creneaux()
 
-    # Mail de test : envoyé seulement à l'expéditeur (Aaron), pas à la destinataire
+    # Mail de test envoyé à la destinataire, clairement marqué TEST
     if os.environ.get("TEST_MAIL") == "true":
-        global DESTINATAIRE
-        DESTINATAIRE = GMAIL
-        envoyer_mail(creneaux[:2])
-        print(f"Mail de TEST envoyé à l'expéditeur (premier créneau : {joli(creneaux[0])})")
+        msg = MIMEText(
+            "Bonjour,\n\n"
+            "Ceci est un TEST : aucune place ne s'est libérée pour l'instant.\n\n"
+            "Ce mail sert juste à vérifier que les alertes arrivent bien. Quand une place "
+            "se libérera chez la Dr Daphné Delplace (dermatologue à Ath), vous recevrez un "
+            "mail avec pour sujet « URGENT - Place dermato dispo le ... », avec la date, "
+            "l'heure et le lien pour réserver.\n\n"
+            "Pensez à ajouter cette adresse à vos contacts pour que les alertes "
+            "n'arrivent pas dans les courriers indésirables.\n\n"
+            "(Message automatique)",
+            "plain", "utf-8")
+        msg["Subject"] = "TEST - Alerte place dermato (Dr Delplace, Ath)"
+        msg["From"] = GMAIL
+        msg["To"] = DESTINATAIRE
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
+            s.login(GMAIL, GMAIL_MDP)
+            s.send_message(msg)
+        print("Mail de TEST envoyé à la destinataire")
         return
 
     print(f"{len(creneaux)} créneaux libres, le premier : {joli(creneaux[0]) if creneaux else 'aucun'}")

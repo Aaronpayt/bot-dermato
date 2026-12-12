@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # bouton "Run workflow" pour lancer à la main
     inputs:
       test_mail:
-        description: "Envoyer un mail de test à Aaron seulement"
+        description: "Envoyer un mail de test à la destinataire"
         type: boolean
         default: false
 
